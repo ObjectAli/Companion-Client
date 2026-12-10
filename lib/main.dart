@@ -3,10 +3,10 @@ import 'package:provider/provider.dart';
 
 import 'models/login_model.dart';
 import 'models/registration_model.dart';
+import 'models/schedule_model.dart';
 import 'screens/sign_in.dart';
 import 'screens/navigator.dart';
 import 'screens/registration.dart';
-// import 'screens/event_card.dart';
 import 'screens/test_event_details.dart';
 
 
@@ -38,6 +38,8 @@ class MyApp extends StatelessWidget {
         // Передаем уже созданную модель, чтобы не потерять состояние авторизации
         ChangeNotifierProvider.value(value: loginModel), 
         ChangeNotifierProvider(create: (context) => RegistrationModel()),
+                ChangeNotifierProvider(create: (context) => ScheduleModel()),
+
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
