@@ -5,7 +5,7 @@ class AppColors {
   AppColors._();
 
   static const Color white = Colors.white;
-  static const Color background = white;
+  static const Color background = Colors.white;
   static const Color primaryBlue = Color(0xFF0066FF);
   static const Color primaryPurple = Color(0xFF8046B6);
   static const Color primaryBlackSea = Color(0xFF0B1B4D);

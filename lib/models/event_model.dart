@@ -14,6 +14,8 @@ class EventModel {
   final int maxParticipants;
   final bool isAdults;
   final String genderRestriction;
+  final bool isOrganizer;
+  final bool isSubscribed;
 
   const EventModel({
     required this.id,
@@ -31,6 +33,8 @@ class EventModel {
     this.maxParticipants = 0,
     this.isAdults = false,
     this.genderRestriction = 'any',
+    this.isOrganizer = false,
+    this.isSubscribed = false
   });
 
   

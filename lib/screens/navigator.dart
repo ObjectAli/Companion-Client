@@ -4,7 +4,7 @@ import '../widgets/bottom_menu.dart';
 import 'feed_screen.dart';
 import 'map.dart';
 import 'profile.dart';
-import 'shedule.dart';
+import 'schedule_screen.dart';
 import 'create_event.dart';
 
 class NavigationScreen extends StatefulWidget {
@@ -20,7 +20,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
   final List<Widget> _screens = [
     const FeedScreen(),
     const MapScreen(),
-    const SheduleScreen(),
+    const ScheduleScreen(),
     const ProfileScreen(),
   ];
 

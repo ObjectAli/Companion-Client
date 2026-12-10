@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:provider/provider.dart';
 
 import 'dart:convert';
 
@@ -7,6 +8,7 @@ import '../config/auth_storage.dart';
 import '../config/app_config.dart';
 import '../config/app_colors.dart';
 import '../models/create_event_model.dart';
+import '../models/schedule_model.dart';
 
 class CreateEventScreen extends StatefulWidget {
   final VoidCallback? onEventCreated;
@@ -171,14 +173,15 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
         Uri.parse(AppConfig.eventsUrl),
         headers: {
           'Content-Type': 'application/json',
-          if (token != null)
-            'Authorization': 'Bearer $token',
+          if (token != null) 'Authorization': 'Bearer $token',
         },
         body: jsonEncode(request.toJson()),
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         if (mounted) {
+          context.read<ScheduleModel>().fetchOrganizeEvents();
+
           Navigator.pop(context); // Успех — закрываем окно
         }
       } else {

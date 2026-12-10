@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../config/app_colors.dart';
 import '../models/event_model.dart';
 import '../widgets/date_badge.dart';
+import '../widgets/header.dart';
+
 
 
 class FeedScreen extends StatefulWidget {
@@ -99,7 +101,7 @@ class _FeedScreenState extends State<FeedScreen> {
           constraints: const BoxConstraints(maxWidth: AppConfig.maxWidth),
           child: CustomScrollView(
             slivers: [
-              SliverToBoxAdapter(child: _buildHeader()),
+              SliverToBoxAdapter(child: Header()),
               SliverToBoxAdapter(child: _buildSearch()),
               SliverToBoxAdapter(child: _buildFilters()),
               const SliverToBoxAdapter(child: SizedBox(height: 10)),
@@ -126,78 +128,6 @@ class _FeedScreenState extends State<FeedScreen> {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  // ==================== HEADER ====================
-  Widget _buildHeader() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          // Логотип
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              RichText(
-                text: const TextSpan(
-                  style: TextStyle(
-                    fontFamily: 'Montserrat',
-                    fontWeight: FontWeight.w900,
-                    fontSize: 28,
-                    letterSpacing: 1,
-                  ),
-                  children: [
-                    TextSpan(
-                      text: 'ПУЛЬС',
-                      style: TextStyle(color: AppColors.primaryBlue),
-                    ),
-                  ],
-                ),
-              ),
-              const Text(
-                'В ритме событий',
-                style: TextStyle(
-                  fontSize: 12,
-                  letterSpacing: 1,
-                  color: AppColors.primaryBlackSea,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ],
-          ),
-
-          // Кнопка города
-          Row(children: [_buildCityButton()]),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCityButton() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.primaryBlue,
-        borderRadius: BorderRadius.circular(20),
-        // border: Border.all(color: Colors.grey),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: const [
-          Icon(Icons.location_on_outlined, size: 16, color: Colors.white),
-          SizedBox(width: 4),
-          Text(
-            'Москва',
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppColors.primaryWhite,
-            ),
-          ),
-        ],
       ),
     );
   }

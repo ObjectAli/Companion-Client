@@ -5,8 +5,9 @@ import '../config/app_colors.dart';
 import '../config/app_config.dart';
 import '../models/event_model.dart';
 import '../models/event_details_model.dart';
+import '../widgets/event_action_button.dart';
 
-class EventDetailsScreen extends StatelessWidget {
+class EventDetailsScreen extends StatefulWidget {
   final EventModel? event; // Событие опционально
   final String? eventId; // Можно передать ID для загрузки
 
@@ -14,14 +15,30 @@ class EventDetailsScreen extends StatelessWidget {
     : assert(event != null || eventId != null, 'Передайте объект или его id');
 
   @override
+  State<EventDetailsScreen> createState() => _EventDetailsScreenState();
+}
+
+class _EventDetailsScreenState extends State<EventDetailsScreen> {
+  // Локальный флаг подписки (синхронизируется с бэкендом)
+  bool? _isSubscribed;
+  bool? _isOrganizer;
+
+  @override
   Widget build(BuildContext context) {
     // Если event уже передан (из ленты) - показываем его.
-    if (event != null) {
-      return _buildScreen(context, event!);
+    if (widget.event != null) {
+      _isSubscribed ??= widget
+          .event!
+          .isSubscribed;
+
+      _isOrganizer ??= widget
+      .event!
+      .isOrganizer;
+      return _buildScreen(context, widget.event!);
     }
     // Если передан только ID - загружаем с бэка
     return ChangeNotifierProvider(
-      create: (_) => EventDetailsModel()..fetchEventCard(eventId!),
+      create: (_) => EventDetailsModel()..fetchEventCard(widget.eventId!),
       child: Consumer<EventDetailsModel>(
         builder: (context, model, child) {
           if (model.isLoading) {
@@ -108,22 +125,11 @@ class EventDetailsScreen extends StatelessWidget {
                       background: Stack(
                         fit: StackFit.expand,
                         children: [
-                          ClipRRect(
-                            borderRadius: const BorderRadius.only(
-                              bottomLeft: Radius.circular(30),
-                              bottomRight: Radius.circular(30),
-                            ),
-                            child: Image.asset(
-                              event.imageUrl,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
+                          // Убрали ClipRRect, картинка теперь прямоугольная
+                          Image.asset(event.imageUrl, fit: BoxFit.cover),
+                          // Градиент тоже без скруглений
                           DecoratedBox(
                             decoration: BoxDecoration(
-                              borderRadius: const BorderRadius.only(
-                                bottomLeft: Radius.circular(30),
-                                bottomRight: Radius.circular(30),
-                              ),
                               gradient: LinearGradient(
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
@@ -218,7 +224,7 @@ class EventDetailsScreen extends StatelessWidget {
                             'Подписалось',
                             '${event.attendeesCount} / ${event.maxParticipants}',
                           ),
-                          
+
                           const SizedBox(height: 10),
                           const Divider(),
                           const SizedBox(height: 10),
@@ -265,54 +271,45 @@ class EventDetailsScreen extends StatelessWidget {
             ),
           ),
 
-          // --- 2. ПАРЯЩАЯ КНОПКА СНИЗУ ---
+          // --- 2. ПАРЯЩАЯ КНОПКА СНИЗУ (С ГРАДИЕНТОМ) ---
           Positioned(
             left: 0,
             right: 0,
-            bottom: 30,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: AppConfig.maxWidth - 80),
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.05),
-                        blurRadius: 10,
-                        offset: const Offset(0, -5),
-                      ),
-                    ],
+            bottom: 0,
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.white.withValues(alpha: 0.0),
+                    Colors.white.withValues(alpha: 1.0),
+                  ],
+                  stops: const [0.0, 0.3],
+                ),
+              ),
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 30),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: AppConfig.maxWidth - 80,
                   ),
                   child: SafeArea(
                     top: false,
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 55,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          // TODO: Логика записи
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primaryBlue,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30),
-                          ),
-                          elevation: 0,
-                          minimumSize: const Size(double.infinity, 55),
-                        ),
-                        child: Text(
-                          event.price == 0
-                              ? 'Записаться бесплатно'
-                              : 'Оплатить участие',
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
+                    child: EventActionButton(
+                      eventId: event.id,
+                      // Берем флаг из модели (по умолчанию false)
+                      isOrganizer: _isOrganizer ?? event.isOrganizer,
+                      // Берем локальное состояние или из модели
+                      isSubscribed: _isSubscribed ?? event.isSubscribed,
+                      price: event.price,
+                      // Колбэк, который обновит локальный стейт после действия
+                      onActionComplete: () {
+                        setState(() {
+                          _isSubscribed = !(_isSubscribed ?? event.isSubscribed);
+                          _isOrganizer = !(_isOrganizer ?? event.isOrganizer);
+                        });
+                      },
                     ),
                   ),
                 ),
@@ -321,23 +318,6 @@ class EventDetailsScreen extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildIconText(IconData icon, String text) {
-    return Row(
-      children: [
-        Icon(icon, color: AppColors.primaryBlue, size: 20),
-        const SizedBox(width: 8),
-        Text(
-          text,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: AppColors.primaryBlackSea,
-          ),
-        ),
-      ],
     );
   }
 

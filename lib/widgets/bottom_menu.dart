@@ -23,7 +23,7 @@ class BottomNavBar extends StatelessWidget {
     {
       'icon': Icons.calendar_month_outlined,
       'activeIcon': Icons.calendar_month,
-      'label': 'График',
+      'label': 'Активность',
     },
     {
       'icon': Icons.person_outline,
@@ -39,7 +39,7 @@ class BottomNavBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 500),
+          constraints: const BoxConstraints(maxWidth: 380),
           child: Container(
             margin: const EdgeInsets.only(left: 20, right: 20, bottom: 16),
             height: 60,
@@ -65,7 +65,7 @@ class BottomNavBar extends StatelessWidget {
                     duration: const Duration(milliseconds: 250),
                     curve: Curves.easeInOut,
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
+                      horizontal: 12, // <--- Уменьшите это значение (было 16)
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
@@ -84,7 +84,7 @@ class BottomNavBar extends StatelessWidget {
                           color: isSelected
                               ? AppColors.primaryBlue
                               : AppColors.grey,
-                          size: 24,
+                          size: 22,
                         ),
                         const SizedBox(height: 4),
                         Text(
